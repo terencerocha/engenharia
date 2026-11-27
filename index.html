@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Security+ Cap. 4 — Engenharia Social e Ataques de Senha</title>
+<meta name="description" content="20 questões de cenário sobre engenharia social e ataques de senha (CompTIA Security+ SY0-701, objetivos 2.2 e 2.4).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&display=swap">
+<style>
+  :root {
+    --dark: #0F1B2D; --dark2: #18283F; --line: #2C4060;
+    --light: #F5F4EF; --muted: #B9C7D6;
+    --amber: #F2A93B; --teal: #5EC4D6;
+    --ok: #4CC38A; --bad: #EF6B5F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--dark); color: var(--light);
+    font-family: 'Inter', Arial, sans-serif; line-height: 1.5;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header, main, footer { width: 100%; max-width: 820px; padding: 0 20px; }
+  header { padding-top: 28px; }
+  .eyebrow { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+  h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; margin: 0; }
+  h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.1; margin-top: 6px; }
+  p { color: var(--muted); }
+
+  .hud { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 10px; }
+  .pill { background: var(--dark2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 14px; }
+  .pill b { color: var(--amber); }
+  .bar { height: 8px; background: var(--dark2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--amber)); transition: width .35s ease; }
+
+  .card { background: var(--dark2); border: 1px solid var(--line); border-radius: 18px; padding: 24px; margin: 18px 0; }
+  .qnum { font-family: 'Space Grotesk', Arial, sans-serif; color: var(--teal); font-size: 14px; font-weight: 600; }
+  .topic { float: right; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
+  .scenario { font-size: 17px; color: var(--light); margin: 12px 0 8px; }
+  .ask { font-weight: 600; color: var(--light); margin: 0 0 16px; }
+
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    text-align: left; font: inherit; font-size: 16px; color: var(--light);
+    background: #12223A; border: 2px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; cursor: pointer; display: flex; gap: 12px; align-items: flex-start;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--teal); transform: translateX(2px); }
+  .opt:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .opt .k { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 700; color: var(--amber); min-width: 18px; }
+  .opt.ok { border-color: var(--ok); background: rgba(76,195,138,.12); }
+  .opt.bad { border-color: var(--bad); background: rgba(239,107,95,.12); }
+  .opt:disabled { cursor: default; }
+  .opt .tag { margin-left: auto; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .opt.ok .tag { color: var(--ok); } .opt.bad .tag { color: var(--bad); }
+
+  .fb { margin-top: 16px; padding: 14px 16px; border-radius: 12px; border-left: 5px solid; display: none; }
+  .fb.show { display: block; animation: rise .3s ease-out; }
+  .fb.ok { border-color: var(--ok); background: rgba(76,195,138,.08); }
+  .fb.bad { border-color: var(--bad); background: rgba(239,107,95,.08); }
+  .fb h3 { font-size: 17px; margin-bottom: 4px; }
+  .fb p { margin: 0; color: var(--light); }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .btn { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 700; font-size: 16px; border: 0; border-radius: 12px; padding: 12px 20px; cursor: pointer; background: var(--amber); color: var(--dark); }
+  .btn.ghost { background: transparent; color: var(--light); border: 2px solid var(--line); }
+  .btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .btn[hidden] { display: none; }
+
+  .big { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; color: var(--amber); line-height: 1; }
+  .rank { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 22px; font-weight: 700; margin-top: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+  .stat { background: #12223A; border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-family: 'Space Grotesk', Arial, sans-serif; font-size: 24px; color: var(--light); }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .review { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .review li { background: #12223A; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .review .st { font-weight: 700; } .review .st.ok { color: var(--ok); } .review .st.bad { color: var(--bad); }
+  .review .ans { color: var(--muted); }
+
+  .toast { position: fixed; top: 16px; right: 16px; background: var(--amber); color: var(--dark); font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 700; padding: 8px 14px; border-radius: 10px; opacity: 0; transform: translateY(-8px); transition: .25s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: none; }
+
+  .hint { font-size: 13px; color: var(--muted); }
+  footer { padding: 24px 20px 40px; font-size: 13px; color: var(--muted); }
+  footer a { color: var(--teal); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (max-width: 520px) { .stats { grid-template-columns: 1fr 1fr 1fr; } .big { font-size: 48px; } .opt .tag { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">CompTIA Security+ SY0-701 · Capítulo 4</div>
+  <h1>Engenharia Social e Ataques de Senha</h1>
+  <div class="hud" aria-live="polite">
+    <span class="pill">Questão <b id="hudQ">0/20</b></span>
+    <span class="pill">XP <b id="hudXP">0</b></span>
+    <span class="pill">Sequência <b id="hudStreak">0</b> 🔥</span>
+  </div>
+  <div class="bar" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100"><div id="bar"></div></div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  Cenários originais criados para estudo dos objetivos 2.2 (vetores humanos/engenharia social) e 2.4 (indicadores de ataques de senha).
+  Atalhos: teclas <b>1–4</b> para responder, <b>Enter</b> para avançar.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTIONS = [
+  { t: "BEC", s: "O setor financeiro recebe um e-mail de um fornecedor antigo avisando que os dados bancários mudaram. O remetente é financeiro@fornecedor-ltda.co (o domínio real termina em .com.br) e a mensagem pede o pagamento de uma fatura ainda hoje.",
+    q: "Qual ataque descreve melhor esse cenário?",
+    o: ["Smishing", "Business email compromise (BEC)", "Watering hole", "Pharming"], a: 1,
+    e: "E-mail com aparência legítima, ligado a fatura e desvio de pagamento, é o padrão clássico de BEC. O domínio parecido é só a técnica usada para dar credibilidade." },
+  { t: "Smishing", s: "Vários funcionários recebem no celular: “Sua encomenda está retida. Pague a taxa de R$ 4,90 em encurtador.link/xyz para liberar a entrega”.",
+    q: "Que tipo de ataque é esse?",
+    o: ["Vishing", "Pretexting", "Smishing", "Whaling"], a: 2,
+    e: "Phishing por SMS/mensagem de texto com link é smishing. O link costuma levar a captura de credenciais, malware ou pedido de código MFA." },
+  { t: "Vishing", s: "Um cliente recebe uma ligação da suposta “central de segurança” do banco. O atendente diz que há uma compra suspeita e pede que ele leia o código que acabou de chegar por SMS para “cancelar a transação”.",
+    q: "Qual técnica está sendo usada?",
+    o: ["Vishing", "Brand impersonation", "Typosquatting", "Password spraying"], a: 0,
+    e: "O ataque acontece por voz (telefone), apoiado em urgência e autoridade: vishing. O pedido do código MFA é o objetivo do golpista." },
+  { t: "Phishing", s: "Um e-mail muito bem escrito, citando uma auditoria em andamento, é enviado apenas à diretora financeira (CFO) da empresa, pedindo que ela aprove um documento num portal externo.",
+    q: "Qual é o termo mais preciso para esse ataque?",
+    o: ["Spear phishing", "Smishing", "Brand impersonation", "Whaling"], a: 3,
+    e: "Whaling é o spear phishing voltado a executivos de alto escalão (CEO, CFO). Spear phishing também estaria certo, mas whaling é o mais específico." },
+  { t: "Força bruta", s: "No log de um servidor Linux exposto, você vê 4.200 tentativas de login SSH em 10 minutos, todas no usuário root, cada uma com uma senha diferente.",
+    q: "Que ataque está acontecendo?",
+    o: ["Força bruta", "Password spraying", "Pharming", "Pretexting"], a: 0,
+    e: "Muitas senhas diferentes contra uma única conta é força bruta. Spraying seria o inverso: poucas senhas contra muitas contas." },
+  { t: "Spraying", s: "No Active Directory, aparecem 320 contas diferentes com uma única falha de login cada, todas na mesma janela de 5 minutos e todas usando a senha “Verao2026!”.",
+    q: "Que ataque você identificou?",
+    o: ["Credential stuffing", "Força bruta tradicional", "Password spraying", "Rainbow table"], a: 2,
+    e: "Mesma senha contra muitos usuários, com poucas tentativas por conta para não disparar o bloqueio: password spraying." },
+  { t: "Detecção", s: "Você quer criar uma regra no SIEM específica para password spraying.",
+    q: "Qual lógica de correlação é a mais adequada?",
+    o: ["Alertar quando uma conta tiver 10 falhas em 1 minuto", "Alertar quando muitas contas distintas falharem com a mesma senha em curto período", "Alertar sempre que um login acontecer fora do horário comercial", "Alertar quando uma senha estiver para expirar"],
+    a: 1,
+    e: "O indicador de spraying é a mesma senha (ou poucas) falhando em muitos usuários. A opção A detecta força bruta contra uma conta." },
+  { t: "Detecção", s: "Ao investigar uma possível força bruta contra o portal VPN, você seleciona os campos de log que vai analisar.",
+    q: "Qual informação é a MENOS útil para essa investigação?",
+    o: ["IP de origem das tentativas", "Quantidade de falhas por conta", "Data e hora de cada tentativa", "Localização física do datacenter onde fica o concentrador VPN"], a: 3,
+    e: "Origem, volume de falhas e horário mostram o padrão do ataque. A localização do servidor atacado não muda e não diz nada sobre quem está atacando." },
+  { t: "Watering hole", s: "Um grupo descobre que os engenheiros de uma montadora usam todos os dias um fórum técnico de CAN bus. Eles comprometem o fórum e inserem um script malicioso que só roda para visitantes vindos da rede da montadora.",
+    q: "Que técnica foi usada?",
+    o: ["Typosquatting", "Pharming", "Watering hole", "Brand impersonation"], a: 2,
+    e: "Comprometer um site que o alvo já frequenta e esperar a visita é um watering hole. Rede de anúncios ou intranet comprometidas também se encaixam." },
+  { t: "Brand impersonation", s: "Clientes começam a perguntar ao SAC sobre um perfil no Instagram com o logo e o nome da empresa, anunciando um “sorteio de aniversário” que pede CPF e dados do cartão para participar.",
+    q: "O que a empresa está enfrentando?",
+    o: ["Brand impersonation", "Misinformation", "Typosquatting", "Vishing"], a: 0,
+    e: "Usar a marca, o nome e a identidade visual de uma empresa conhecida para enganar pessoas é brand impersonation." },
+  { t: "Pharming", s: "Um usuário digita corretamente o endereço do banco no navegador, mas cai num site falso idêntico. Na análise, você descobre que o arquivo hosts da máquina foi alterado.",
+    q: "Qual ataque explica o comportamento?",
+    o: ["Typosquatting", "Pharming", "Watering hole", "Smishing"], a: 1,
+    e: "No pharming a URL está certa, mas a resolução de nomes foi adulterada (arquivo hosts ou DNS alterado por malware). No typosquatting o usuário é que digita errado." },
+  { t: "Typosquatting", s: "Ao digitar rapidamente, uma analista acessa gooogle.com (com três “o”) e cai num site cheio de anúncios e pop-ups.",
+    q: "Qual a descrição mais precisa?",
+    o: ["Pharming", "Hosts file compromise", "Typosquatting", "Disinformation"], a: 2,
+    e: "Registrar domínios com erros de digitação comuns para capturar quem erra é typosquatting. Ninguém alterou a resolução de nomes." },
+  { t: "Typosquatting", s: "A diretoria pede uma medida prática para reduzir o risco de typosquatting contra o domínio da empresa.",
+    q: "Qual ação é a mais efetiva?",
+    o: ["Registrar a marca do domínio no INPI", "Registrar as variações de digitação mais comuns do próprio domínio", "Desativar a resolução de erros de digitação no DNS", "Bloquear o domínio no firewall interno"], a: 1,
+    e: "É difícil impedir terceiros, mas registrar os erros mais prováveis e redirecioná-los para o site oficial tira essas variações do atacante." },
+  { t: "Pretexting", s: "Um homem com colete e crachá de uma operadora chega à recepção dizendo que há uma falha no link e que precisa trocar o roteador da sala de servidores “antes que a internet caia de vez”.",
+    q: "Como se chama a história inventada que justifica a visita?",
+    o: ["Pretexting", "Smishing", "Watering hole", "Consenso"], a: 0,
+    e: "O personagem (técnico da operadora) é impersonation; a história que justifica a abordagem é o pretexto, ou seja, pretexting." },
+  { t: "Impersonation", s: "Um estagiário de TI atende uma ligação de alguém que diz ser o gerente de infraestrutura e exige que ele libere imediatamente uma regra de firewall. Depois, descobre-se que era um pentester contratado.",
+    q: "Qual técnica de engenharia social descreve melhor o ataque?",
+    o: ["Smishing", "Brand impersonation", "Impersonation", "Password spraying"], a: 2,
+    e: "Fingir ser uma pessoa específica com autoridade (o gerente) é impersonation. O canal é telefone, mas a técnica central cobrada é a personificação." },
+  { t: "Disinformation", s: "Um grupo ligado a um Estado estrangeiro cria perfis falsos e espalha, de propósito, a notícia de que um grande banco brasileiro “vai quebrar”, para provocar saques em massa.",
+    q: "Que tipo de campanha é essa?",
+    o: ["Misinformation", "Disinformation", "Pretexting", "Watering hole"], a: 1,
+    e: "Informação falsa espalhada intencionalmente para atingir um objetivo é disinformation. Campanhas de Estados-nação são o exemplo típico." },
+  { t: "Misinformation", s: "Uma colaboradora encaminha no grupo da empresa um aviso errado sobre a mudança do prazo de troca de senha, acreditando sinceramente que era verdade.",
+    q: "Como classificar essa informação?",
+    o: ["Disinformation", "Malinformation", "Brand impersonation", "Misinformation"], a: 3,
+    e: "Misinformation é informação incorreta sem intenção de enganar. A diferença para disinformation é a intenção." },
+  { t: "Senhas", s: "A base de usuários de um sistema legado foi vazada. As senhas estão em MD5, sem salt.",
+    q: "Qual medida tornaria inviável usar rainbow tables contra uma base assim?",
+    o: ["Exigir troca de senha a cada 30 dias", "Criptografar as senhas com uma chave guardada no mesmo servidor", "Usar um hash forte com salt único por usuário", "Aumentar o tempo de bloqueio de conta"], a: 2,
+    e: "Salt (e pepper) muda o hash de cada senha, tornando inúteis as tabelas pré-calculadas. A boa prática é guardar hash forte, não senha criptografada." },
+  { t: "Senhas", s: "Um atacante obteve o arquivo de hashes do servidor e está rodando John the Ripper no próprio notebook.",
+    q: "Por que a política de bloqueio após 5 tentativas não ajuda nesse caso?",
+    o: ["Porque o ataque é offline e não passa pelo sistema de autenticação", "Porque John the Ripper desativa o bloqueio remotamente", "Porque o bloqueio só vale para contas administrativas", "Porque hashes MD5 ignoram políticas de senha"], a: 0,
+    e: "Ataques offline testam candidatos contra os hashes capturados, sem tocar no sistema real. Bloqueio, rate limit e alertas só protegem ataques online." },
+  { t: "Princípios", s: "Alguém liga para o help desk dizendo ser o diretor comercial, exige o reset da sua senha “agora, porque estou entrando numa reunião com o cliente” e avisa que “vai sobrar para você” se não for feito.",
+    q: "Quais princípios de engenharia social estão sendo combinados?",
+    o: ["Escassez, consenso e familiaridade", "Autoridade, urgência e intimidação", "Confiança, escassez e consenso", "Consenso, urgência e familiaridade"], a: 1,
+    e: "Cargo de diretor = autoridade; “agora” = urgência; ameaça = intimidação. Ataques reais costumam empilhar vários princípios." }
+];
+
+const LETTERS = ["A", "B", "C", "D"];
+const app = document.getElementById("app");
+let order = [], idx = 0, xp = 0, streak = 0, best = 0, answers = [], answered = false;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1200); }
+
+function hud() {
+  $("hudQ").textContent = `${Math.min(idx + (answered ? 1 : 0), order.length)}/${order.length}`;
+  $("hudXP").textContent = xp;
+  $("hudStreak").textContent = streak;
+  const pct = order.length ? Math.round(((idx + (answered ? 1 : 0)) / order.length) * 100) : 0;
+  $("bar").style.width = pct + "%";
+  document.querySelector(".bar").setAttribute("aria-valuenow", pct);
+}
+
+function start(list) {
+  order = list; idx = 0; xp = 0; streak = 0; best = 0; answers = []; answered = false;
+  render();
+}
+
+function intro() {
+  order = QUESTIONS.map((_, i) => i); idx = 0; answered = false; xp = 0; streak = 0; hud(); $("hudQ").textContent = `0/${QUESTIONS.length}`;
+  app.innerHTML = `
+    <div class="card">
+      <h2>Pronto para o desafio?</h2>
+      <p>20 cenários no estilo do exame. Cada acerto vale <b>10 XP</b>, e a sequência de acertos dá bônus de até <b>+10 XP</b> por questão. Depois de responder, você vê a explicação.</p>
+      <div class="actions">
+        <button class="btn" id="go">Começar</button>
+        <button class="btn ghost" id="goShuffle">Começar em ordem aleatória</button>
+      </div>
+    </div>`;
+  $("go").onclick = () => start(QUESTIONS.map((_, i) => i));
+  $("goShuffle").onclick = () => start(shuffle(QUESTIONS.map((_, i) => i)));
+  $("go").focus();
+}
+
+function render() {
+  answered = false; hud();
+  const qi = order[idx], Q = QUESTIONS[qi];
+  app.innerHTML = `
+    <div class="card">
+      <span class="topic">${esc(Q.t)}</span>
+      <div class="qnum">Questão ${idx + 1} de ${order.length}</div>
+      <p class="scenario">${esc(Q.s)}</p>
+      <p class="ask">${esc(Q.q)}</p>
+      <div class="opts" role="group" aria-label="Alternativas">
+        ${Q.o.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${LETTERS[i]}</span><span>${esc(o)}</span><span class="tag"></span></button>`).join("")}
+      </div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <div class="actions"><button class="btn" id="next" hidden>${idx + 1 < order.length ? "Próxima →" : "Ver resultado"}</button></div>
+      <p class="hint">Teclas 1–4 para responder · Enter para avançar</p>
+    </div>`;
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => choose(+b.dataset.i));
+  $("next").onclick = next;
+  app.querySelector(".opt").focus();
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const qi = order[idx], Q = QUESTIONS[qi], ok = i === Q.a;
+  answers.push({ qi, chosen: i, ok });
+  const btns = app.querySelectorAll(".opt");
+  btns.forEach((b, k) => {
+    b.disabled = true;
+    if (k === Q.a) { b.classList.add("ok"); b.querySelector(".tag").textContent = "Correta"; }
+    else if (k === i) { b.classList.add("bad"); b.querySelector(".tag").textContent = "Sua resposta"; }
+  });
+  if (ok) {
+    streak++; best = Math.max(best, streak);
+    const bonus = Math.min((streak - 1) * 2, 10), gain = 10 + bonus;
+    xp += gain; toast(`+${gain} XP${bonus ? " (sequência!)" : ""}`);
+  } else { streak = 0; }
+  const fb = $("fb");
+  fb.className = "fb show " + (ok ? "ok" : "bad");
+  fb.innerHTML = `<h3>${ok ? "Certo!" : "Não foi dessa vez — a resposta é " + LETTERS[Q.a] + "."}</h3><p>${esc(Q.e)}</p>`;
+  $("next").hidden = false; $("next").focus();
+  hud();
+}
+
+function next() {
+  idx++;
+  if (idx < order.length) render(); else results();
+}
+
+function rankFor(pct) {
+  if (pct >= 90) return "Faroleiro-chefe: ninguém te engana 🗼";
+  if (pct >= 75) return "Pronto para a prova ✅";
+  if (pct >= 60) return "Quase lá — revise os erros";
+  return "Volte aos slides e tente de novo";
+}
+
+function results() {
+  idx = order.length; answered = false; hud();
+  const right = answers.filter(a => a.ok).length, pct = Math.round(right / answers.length * 100);
+  const wrong = answers.filter(a => !a.ok).map(a => a.qi);
+  app.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">Resultado</div>
+      <div class="big">${pct}%</div>
+      <div class="rank">${rankFor(pct)}</div>
+      <div class="stats">
+        <div class="stat"><b>${right}/${answers.length}</b><span>acertos</span></div>
+        <div class="stat"><b>${xp}</b><span>XP</span></div>
+        <div class="stat"><b>${best}</b><span>melhor sequência</span></div>
+      </div>
+      <div class="actions">
+        ${wrong.length ? `<button class="btn" id="retryWrong">Refazer só os ${wrong.length} erros</button>` : ""}
+        <button class="btn ghost" id="restart">Recomeçar tudo</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:22px;margin-bottom:12px">Revisão</h2>
+      <ul class="review">
+        ${answers.map((a, n) => { const Q = QUESTIONS[a.qi]; return `<li><span class="st ${a.ok ? "ok" : "bad"}">${a.ok ? "Acertou" : "Errou"}</span> · ${n + 1}. ${esc(Q.q)}<br><span class="ans">Resposta: ${LETTERS[Q.a]}) ${esc(Q.o[Q.a])}${a.ok ? "" : " — você marcou " + LETTERS[a.chosen]}</span></li>`; }).join("")}
+      </ul>
+    </div>`;
+  if (wrong.length) $("retryWrong").onclick = () => start(wrong);
+  $("restart").onclick = intro;
+  (wrong.length ? $("retryWrong") : $("restart")).focus();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (!answered && ["1","2","3","4"].includes(e.key) && app.querySelector(".opt")) { choose(+e.key - 1); e.preventDefault(); }
+  else if (answered && e.key === "Enter" && $("next") && document.activeElement !== $("next")) { next(); e.preventDefault(); }
+});
+
+intro();
+</script>
+</body>
+</html>
